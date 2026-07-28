@@ -1,0 +1,1 @@
+# do-amazon-xmp-metadata-checker-fixer
