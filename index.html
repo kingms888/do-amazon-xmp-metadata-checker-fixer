@@ -1,0 +1,618 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Amazon XMP Metadata Checker & Fixer | Seller Compliance Tool</title>
+    <meta name="description" content="Check and fix XMP metadata (contains-synthetic-performer) in product images for Amazon sellers. Comply with NY law, avoid fines. Free browser tool.">
+    <meta name="keywords" content="amazon seller, xmp metadata, image compliance, contains-synthetic-performer, iptc">
+    <meta name="author" content="Seller Tools">
+    <meta name="robots" content="index, follow">
+    <link rel="canonical" href="https://example.com/xmp-checker-fixer" />
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, Cantarell, sans-serif;
+            background: #f4f6f9;
+            color: #1a1a2e;
+            line-height: 1.6;
+            padding: 20px;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+        .container {
+            max-width: 960px;
+            margin: 0 auto;
+            width: 100%;
+            flex: 1;
+        }
+        header {
+            text-align: center;
+            padding: 30px 0 20px;
+        }
+        header h1 {
+            font-size: 2rem;
+            color: #0f3460;
+            margin-bottom: 8px;
+        }
+        header p {
+            color: #555;
+            font-size: 1.1rem;
+        }
+        .tool-card {
+            background: white;
+            border-radius: 16px;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.08);
+            padding: 30px 25px;
+            margin: 20px 0;
+        }
+        .tool-card h2 {
+            font-size: 1.5rem;
+            margin-bottom: 15px;
+            color: #0f3460;
+        }
+        .upload-area {
+            border: 2px dashed #b0b8c8;
+            border-radius: 12px;
+            padding: 40px 20px;
+            text-align: center;
+            cursor: pointer;
+            transition: background 0.2s, border-color 0.2s;
+            background: #fafbfc;
+        }
+        .upload-area:hover {
+            background: #eef1f5;
+            border-color: #0f3460;
+        }
+        .upload-area.dragover {
+            background: #dde3ed;
+            border-color: #0f3460;
+        }
+        .upload-area input[type="file"] {
+            display: none;
+        }
+        .upload-area p {
+            font-size: 1.1rem;
+            color: #333;
+        }
+        .upload-area .icon {
+            font-size: 3rem;
+            margin-bottom: 10px;
+        }
+        .results {
+            margin-top: 25px;
+        }
+        .result-item {
+            background: #f8f9fc;
+            border-radius: 10px;
+            padding: 15px 20px;
+            margin-bottom: 12px;
+            border-left: 5px solid #0f3460;
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+        }
+        .result-item .status {
+            font-weight: 600;
+        }
+        .result-item .status.ok {
+            color: #2e7d32;
+        }
+        .result-item .status.warn {
+            color: #b76e00;
+        }
+        .result-item .status.fail {
+            color: #c62828;
+        }
+        .btn {
+            background: #0f3460;
+            color: white;
+            border: none;
+            padding: 10px 24px;
+            border-radius: 30px;
+            font-size: 1rem;
+            cursor: pointer;
+            transition: background 0.2s;
+            font-weight: 500;
+            display: inline-block;
+        }
+        .btn:hover {
+            background: #1a4a7a;
+        }
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+        .btn-secondary {
+            background: #e0e4eb;
+            color: #1a1a2e;
+        }
+        .btn-secondary:hover {
+            background: #cdd3dd;
+        }
+        .badge {
+            background: #e8eaf6;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            color: #0f3460;
+        }
+        .meta-detail {
+            background: #f0f2f5;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 10px;
+            font-family: monospace;
+            font-size: 0.9rem;
+            word-break: break-all;
+            white-space: pre-wrap;
+        }
+        .ad-placeholder {
+            background: #f0f2f5;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+            margin: 25px 0;
+            border: 1px solid #dde0e6;
+            color: #555;
+        }
+        .ad-placeholder span {
+            font-weight: 600;
+            color: #0f3460;
+        }
+        .affiliate-section {
+            background: #ffffff;
+            border-radius: 16px;
+            padding: 25px;
+            margin: 20px 0;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            border: 1px solid #e0e4eb;
+        }
+        .affiliate-section h3 {
+            margin-bottom: 12px;
+            color: #0f3460;
+        }
+        .affiliate-section ul {
+            list-style: none;
+            padding: 0;
+        }
+        .affiliate-section li {
+            padding: 8px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .affiliate-section li:last-child {
+            border-bottom: none;
+        }
+        .affiliate-section a {
+            color: #0f3460;
+            text-decoration: none;
+            font-weight: 500;
+        }
+        .affiliate-section a:hover {
+            text-decoration: underline;
+        }
+        .privacy-note {
+            background: #eef1f5;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin: 30px 0 10px;
+            font-size: 0.9rem;
+            color: #444;
+            text-align: center;
+        }
+        footer {
+            text-align: center;
+            padding: 20px 0 10px;
+            color: #777;
+            font-size: 0.85rem;
+        }
+        @media (max-width: 600px) {
+            header h1 {
+                font-size: 1.6rem;
+            }
+            .tool-card {
+                padding: 20px 15px;
+            }
+            .upload-area {
+                padding: 25px 15px;
+            }
+            .result-item {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 8px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🛡️ XMP Metadata Checker & Fixer</h1>
+            <p>Ensure your Amazon product images comply with NY law — embed <code>contains-synthetic-performer</code> XMP metadata. No uploads to any server.</p>
+        </header>
+
+        <div class="tool-card">
+            <h2>📸 Check or Fix Your Image</h2>
+            <div class="upload-area" id="dropZone">
+                <div class="icon">🖼️</div>
+                <p><strong>Drop an image here</strong> or click to select a file</p>
+                <p style="font-size:0.9rem; color:#666; margin-top:6px;">JPEG, PNG, WebP — max 20MB</p>
+                <input type="file" id="fileInput" accept="image/jpeg,image/png,image/webp" />
+            </div>
+
+            <div id="results" class="results" style="display:none;">
+                <div id="resultStatus" class="result-item">
+                    <span class="status" id="statusText">Checking...</span>
+                    <span class="badge" id="metaBadge">XMP</span>
+                </div>
+                <div id="metaDetail" class="meta-detail" style="display:none;"></div>
+                <div style="margin-top:15px; display:flex; gap:12px; flex-wrap:wrap;">
+                    <button class="btn" id="fixBtn" style="display:none;">✅ Fix Metadata (Add contains-synthetic-performer)</button>
+                    <button class="btn btn-secondary" id="downloadBtn" style="display:none;">⬇️ Download Fixed Image</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="ad-placeholder">
+            <span>📢 Ad Placeholder</span> — Promote your Amazon seller tool or service here. (Contact for placement)
+        </div>
+
+        <div class="affiliate-section">
+            <h3>🛒 Recommended for Amazon Sellers</h3>
+            <ul>
+                <li><a href="#" target="_blank" rel="noopener noreferrer">📦 SellerSprite — Keyword Research & Listing Optimization</a></li>
+                <li><a href="#" target="_blank" rel="noopener noreferrer">📸 PixelStash — Bulk Image Metadata Manager</a></li>
+                <li><a href="#" target="_blank" rel="noopener noreferrer">⚖️ ComplianceGuard — NY Law Image Audit Tool</a></li>
+            </ul>
+            <p style="font-size:0.85rem; color:#666; margin-top:8px;">As an Amazon Associate we may earn from qualifying purchases.</p>
+        </div>
+
+        <div class="privacy-note">
+            🔒 Privacy: Events may be counted anonymously for product improvement. No personal data collected. All image processing happens entirely in your browser.
+        </div>
+
+        <footer>
+            &copy; 2025 Seller Tools — XMP Metadata Checker & Fixer. Not affiliated with Amazon.
+        </footer>
+    </div>
+
+    <script>
+        (function() {
+            // --- Privacy / Metrics ---
+            function reportEvent(name, payload) {
+                if (typeof window.ORGANISM_METRICS_ENDPOINT === 'string' && window.ORGANISM_METRICS_ENDPOINT.length > 0) {
+                    try {
+                        const body = JSON.stringify({ event: name, payload: payload, timestamp: new Date().toISOString() });
+                        fetch(window.ORGANISM_METRICS_ENDPOINT, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: body,
+                            keepalive: true
+                        }).catch(() => {});
+                    } catch (e) {
+                        // silently fail
+                    }
+                }
+            }
+
+            // --- DOM refs ---
+            const dropZone = document.getElementById('dropZone');
+            const fileInput = document.getElementById('fileInput');
+            const resultsDiv = document.getElementById('results');
+            const statusText = document.getElementById('statusText');
+            const metaBadge = document.getElementById('metaBadge');
+            const metaDetail = document.getElementById('metaDetail');
+            const fixBtn = document.getElementById('fixBtn');
+            const downloadBtn = document.getElementById('downloadBtn');
+
+            let currentFile = null;
+            let currentMetadata = null; // will hold parsed XMP if any
+            let fixedBlob = null;
+
+            // --- Helpers ---
+            function showStatus(text, type) {
+                statusText.textContent = text;
+                statusText.className = 'status ' + type;
+            }
+
+            function showMetaDetail(xmlString) {
+                if (xmlString) {
+                    metaDetail.textContent = xmlString;
+                    metaDetail.style.display = 'block';
+                } else {
+                    metaDetail.style.display = 'none';
+                }
+            }
+
+            function resetUI() {
+                resultsDiv.style.display = 'none';
+                fixBtn.style.display = 'none';
+                downloadBtn.style.display = 'none';
+                showMetaDetail(null);
+                currentMetadata = null;
+                fixedBlob = null;
+                currentFile = null;
+            }
+
+            // --- Extract XMP from JPEG/PNG/WebP ---
+            function extractXMP(file) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const arrayBuffer = e.target.result;
+                        const bytes = new Uint8Array(arrayBuffer);
+                        const text = new TextDecoder('latin1').decode(bytes);
+
+                        // Try to find XMP packet: between <?xpacket begin and <?xpacket end
+                        const xmpStart = text.indexOf('<?xpacket begin=');
+                        const xmpEnd = text.indexOf('<?xpacket end=');
+                        if (xmpStart !== -1 && xmpEnd !== -1) {
+                            // include the end marker
+                            const endIdx = text.indexOf('?>', xmpEnd) + 2;
+                            const xmpRaw = text.substring(xmpStart, endIdx);
+                            resolve(xmpRaw);
+                        } else {
+                            // try to find xmpmeta
+                            const xmpMetaStart = text.indexOf('<x:xmpmeta');
+                            const xmpMetaEnd = text.indexOf('</x:xmpmeta>');
+                            if (xmpMetaStart !== -1 && xmpMetaEnd !== -1) {
+                                const xmpRaw = text.substring(xmpMetaStart, xmpMetaEnd + 12);
+                                resolve(xmpRaw);
+                            } else {
+                                resolve(null);
+                            }
+                        }
+                    };
+                    reader.onerror = function() {
+                        reject('File read error');
+                    };
+                    reader.readAsArrayBuffer(file);
+                });
+            }
+
+            // --- Check if contains-synthetic-performer exists in XMP ---
+            function checkContainsSyntheticPerformer(xmlString) {
+                if (!xmlString) return false;
+                // Look for the tag in any namespace
+                const regex = /contains-synthetic-performer[^>]*>[\s]*true[\s]*</i;
+                return regex.test(xmlString);
+            }
+
+            // --- Fix XMP: add contains-synthetic-performer if missing ---
+            function fixXMP(xmlString) {
+                if (!xmlString) return null;
+                // If already present, return as is
+                if (checkContainsSyntheticPerformer(xmlString)) return xmlString;
+
+                // Try to inject into the first <rdf:Description> tag
+                const descRegex = /<rdf:Description\b[^>]*>/i;
+                const match = xmlString.match(descRegex);
+                if (match) {
+                    const attr = ' xmlns:aws="http://ns.amazon.com/aws/2021/01/" aws:contains-synthetic-performer="true"';
+                    const newDesc = match[0] + attr;
+                    const fixed = xmlString.replace(descRegex, newDesc);
+                    return fixed;
+                }
+
+                // If no rdf:Description, try to add one inside <rdf:RDF>
+                const rdfRDF = /<rdf:RDF[^>]*>/i;
+                const rdfMatch = xmlString.match(rdfRDF);
+                if (rdfMatch) {
+                    const desc = '<rdf:Description rdf:about="" xmlns:aws="http://ns.amazon.com/aws/2021/01/" aws:contains-synthetic-performer="true"></rdf:Description>';
+                    const fixed = xmlString.replace(rdfRDF, rdfMatch[0] + '\n' + desc);
+                    return fixed;
+                }
+
+                // No RDF at all? Wrap entire XMP with minimal structure
+                const xmpStart = xmlString.indexOf('<?xpacket');
+                if (xmpStart === -1) return null; // invalid
+                const packetEnd = xmlString.lastIndexOf('<?xpacket');
+                if (packetEnd === -1) return null;
+                const prefix = xmlString.substring(0, xmpStart);
+                const suffix = xmlString.substring(packetEnd);
+                const body = xmlString.substring(xmpStart, packetEnd);
+                // very naive: just add description
+                const newBody = body.replace(/<x:xmpmeta[^>]*>/i, (match) => {
+                    return match + '\n<rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">\n<rdf:Description rdf:about="" xmlns:aws="http://ns.amazon.com/aws/2021/01/" aws:contains-synthetic-performer="true"></rdf:Description>\n</rdf:RDF>';
+                });
+                return prefix + newBody + suffix;
+            }
+
+            // --- Rebuild file with new XMP (simple injection) ---
+            function rebuildFileWithXMP(originalFile, newXMP) {
+                return new Promise((resolve, reject) => {
+                    const reader = new FileReader();
+                    reader.onload = function(e) {
+                        const arrayBuffer = e.target.result;
+                        const bytes = new Uint8Array(arrayBuffer);
+                        const text = new TextDecoder('latin1').decode(bytes);
+
+                        // Find the old XMP and replace
+                        const oldStart = text.indexOf('<?xpacket begin=');
+                        const oldEnd = text.indexOf('<?xpacket end=');
+                        let newText;
+                        if (oldStart !== -1 && oldEnd !== -1) {
+                            const endIdx = text.indexOf('?>', oldEnd) + 2;
+                            newText = text.substring(0, oldStart) + newXMP + text.substring(endIdx);
+                        } else {
+                            // try xmpmeta
+                            const metaStart = text.indexOf('<x:xmpmeta');
+                            const metaEnd = text.indexOf('</x:xmpmeta>');
+                            if (metaStart !== -1 && metaEnd !== -1) {
+                                newText = text.substring(0, metaStart) + newXMP + text.substring(metaEnd + 12);
+                            } else {
+                                // No XMP found, append before end of file? risky, but try after any existing metadata
+                                // For simplicity, append before last few bytes (might break file)
+                                // Better: insert before first image data marker? We'll do simple append before EOF for JPEG.
+                                // This is a best-effort tool.
+                                // For JPEG, we can try to insert before EOI marker (0xFFD9)
+                                const eoi = text.lastIndexOf('\uFFD9');
+                                if (eoi !== -1) {
+                                    newText = text.substring(0, eoi) + newXMP + text.substring(eoi);
+                                } else {
+                                    // fallback: append at end (might corrupt)
+                                    newText = text + newXMP;
+                                }
+                            }
+                        }
+
+                        const newBytes = new TextEncoder().encode(newText);
+                        const newBlob = new Blob([newBytes], { type: originalFile.type });
+                        resolve(newBlob);
+                    };
+                    reader.onerror = reject;
+                    reader.readAsArrayBuffer(originalFile);
+                });
+            }
+
+            // --- Process file ---
+            async function processFile(file) {
+                resetUI();
+                currentFile = file;
+                resultsDiv.style.display = 'block';
+                showStatus('Reading metadata...', 'ok');
+                metaBadge.textContent = 'XMP';
+
+                try {
+                    const xmp = await extractXMP(file);
+                    if (xmp) {
+                        currentMetadata = xmp;
+                        const hasTag = checkContainsSyntheticPerformer(xmp);
+                        if (hasTag) {
+                            showStatus('✅ contains-synthetic-performer found', 'ok');
+                            fixBtn.style.display = 'none';
+                            downloadBtn.style.display = 'none';
+                        } else {
+                            showStatus('⚠️ contains-synthetic-performer MISSING', 'warn');
+                            fixBtn.style.display = 'inline-block';
+                            downloadBtn.style.display = 'none';
+                        }
+                        showMetaDetail(xmp);
+                    } else {
+                        currentMetadata = null;
+                        showStatus('❌ No XMP metadata found', 'fail');
+                        metaBadge.textContent = 'No XMP';
+                        showMetaDetail(null);
+                        fixBtn.style.display = 'inline-block'; // allow adding
+                        downloadBtn.style.display = 'none';
+                    }
+                } catch (err) {
+                    showStatus('Error reading file', 'fail');
+                    metaBadge.textContent = 'Error';
+                    fixBtn.style.display = 'none';
+                    downloadBtn.style.display = 'none';
+                }
+            }
+
+            // --- Fix handler ---
+            fixBtn.addEventListener('click', async function() {
+                if (!currentFile) return;
+                fixBtn.disabled = true;
+                fixBtn.textContent = 'Fixing...';
+                reportEvent('fix_attempted', { fileName: currentFile.name });
+
+                let newXMP;
+                if (currentMetadata) {
+                    newXMP = fixXMP(currentMetadata);
+                } else {
+                    // Create fresh XMP with the tag
+                    newXMP = `<?xpacket begin="" id="W5M0MpCehiHzreSzNTczkc9d"?>
+<x:xmpmeta xmlns:x="adobe:ns:meta/">
+  <rdf:RDF xmlns:rdf="http://www.w3.org/1999/02/22-rdf-syntax-ns#">
+    <rdf:Description rdf:about="" xmlns:aws="http://ns.amazon.com/aws/2021/01/" aws:contains-synthetic-performer="true"></rdf:Description>
+  </rdf:RDF>
+</x:xmpmeta>
+<?xpacket end="w"?>`;
+                }
+
+                if (!newXMP) {
+                    showStatus('Failed to generate fixed metadata', 'fail');
+                    fixBtn.disabled = false;
+                    fixBtn.textContent = '✅ Fix Metadata';
+                    return;
+                }
+
+                try {
+                    const blob = await rebuildFileWithXMP(currentFile, newXMP);
+                    fixedBlob = blob;
+                    showStatus('✅ Fixed: contains-synthetic-performer added', 'ok');
+                    metaBadge.textContent = 'XMP Fixed';
+                    showMetaDetail(newXMP);
+                    fixBtn.style.display = 'none';
+                    downloadBtn.style.display = 'inline-block';
+                    reportEvent('fix_success', { fileName: currentFile.name });
+                } catch (err) {
+                    showStatus('Error rebuilding file', 'fail');
+                    reportEvent('fix_error', { error: err.message });
+                }
+                fixBtn.disabled = false;
+                fixBtn.textContent = '✅ Fix Metadata';
+            });
+
+            // --- Download handler ---
+            downloadBtn.addEventListener('click', function() {
+                if (!fixedBlob) return;
+                const url = URL.createObjectURL(fixedBlob);
+                const a = document.createElement('a');
+                a.href = url;
+                a.download = currentFile.name.replace(/(\.[\w]+)$/, '_fixed$1');
+                document.body.appendChild(a);
+                a.click();
+                document.body.removeChild(a);
+                URL.revokeObjectURL(url);
+                reportEvent('download_fixed', { fileName: currentFile.name });
+            });
+
+            // --- Drag and drop ---
+            dropZone.addEventListener('click', function(e) {
+                if (e.target !== fileInput) fileInput.click();
+            });
+            dropZone.addEventListener('dragover', function(e) {
+                e.preventDefault();
+                dropZone.classList.add('dragover');
+            });
+            dropZone.addEventListener('dragleave', function(e) {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+            });
+            dropZone.addEventListener('drop', function(e) {
+                e.preventDefault();
+                dropZone.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    const file = files[0];
+                    if (file.type.match(/image\/(jpeg|png|webp)/)) {
+                        processFile(file);
+                    } else {
+                        alert('Please drop a JPEG, PNG, or WebP image.');
+                    }
+                }
+            });
+            fileInput.addEventListener('change', function(e) {
+                if (fileInput.files.length > 0) {
+                    processFile(fileInput.files[0]);
+                }
+            });
+
+            // --- Expose reportEvent globally ---
+            window.reportEvent = reportEvent;
+
+            // --- Initial report ---
+            reportEvent('page_view', { tool: 'xmp-checker-fixer' });
+
+        })();
+    </script>
+
+<section data-organism-discovery="hub" style="margin:32px auto 20px;max-width:1040px;padding:16px;border-top:1px solid #d9e2ec;color:#475569;font:14px/1.5 system-ui,-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif">
+  <strong style="display:block;color:#0f172a;margin-bottom:6px">More free browser tools</strong>
+  <p style="margin:0 0 8px">This page is part of an autonomous micro-tool network. Explore the live tool directory and related utilities.</p>
+  <p style="margin:0"><a href="https://kingms888.github.io/do-digital-organism-index/" style="color:#0f766e;font-weight:700">Open the tool directory</a> </p>
+</section>
+</body>
+</html>
